@@ -1,3 +1,4 @@
+
 import { lazy, Suspense, useEffect } from 'react'
 import {
   Navigate,
@@ -22,7 +23,7 @@ import Contact from './pages/Contact'
 import Book from './pages/Book'
 import NotFound from './pages/NotFound'
 
-// Admin pages are lazy-loaded to keep the public website lightweight.
+// Admin pages are lazy-loaded.
 const AdminLayout = lazy(() => import('./pages/admin/AdminLayout'))
 const Login = lazy(() => import('./pages/admin/Login'))
 const Dashboard = lazy(() => import('./pages/admin/Dashboard'))
@@ -30,7 +31,9 @@ const ListingsAdmin = lazy(() => import('./pages/admin/ListingsAdmin'))
 const ListingForm = lazy(() => import('./pages/admin/ListingForm'))
 const SettingsAdmin = lazy(() => import('./pages/admin/SettingsAdmin'))
 const HeroAdmin = lazy(() => import('./pages/admin/HeroAdmin'))
-const InvestorAdmin = lazy(() => import('./pages/admin/InvestorAdmin'))
+
+// Correct filename: Investoradmin.jsx
+const InvestorAdmin = lazy(() => import('./pages/admin/Investoradmin'))
 
 function ScrollToTop() {
   const { pathname } = useLocation()
@@ -100,25 +103,28 @@ export default function App() {
             <Route path="stays" element={<Stays />} />
             <Route path="stays/:slug" element={<StayDetail />} />
 
-            {/* All locations, then one page per city (Navbar dropdown links here) */}
             <Route path="locations" element={<Locations />} />
             <Route path="locations/:slug" element={<LocationDetail />} />
 
-            {/* Friendly aliases for old / alternate links */}
+            {/* Friendly aliases */}
             <Route
               path="buildings"
               element={<Navigate to="/locations" replace />}
             />
+
             <Route
               path="apartments"
               element={<Navigate to="/stays" replace />}
             />
 
             <Route path="about" element={<About />} />
-            <Route path="investor-relations" element={<InvestorRelations />} />
-            <Route path="contact" element={<Contact />} />
 
-            {/* Booking Page */}
+            <Route
+              path="investor-relations"
+              element={<InvestorRelations />}
+            />
+
+            <Route path="contact" element={<Contact />} />
             <Route path="book" element={<Book />} />
 
             <Route path="*" element={<NotFoundPage />} />
@@ -130,12 +136,11 @@ export default function App() {
             element={<Login />}
           />
 
-          {/* Protected Admin Panel */}
+          {/* Admin Panel */}
           <Route
             path="admin"
             element={<AdminLayout />}
           >
-            {/* Default Admin Dashboard */}
             <Route
               index
               element={<Dashboard />}
@@ -147,7 +152,7 @@ export default function App() {
               element={<ListingsAdmin />}
             />
 
-            {/* Add New Apartment */}
+            {/* Add Apartment */}
             <Route
               path="listings/new"
               element={<ListingForm />}
@@ -159,25 +164,25 @@ export default function App() {
               element={<ListingForm />}
             />
 
-            {/* Home page hero slider */}
+            {/* Hero Slider */}
             <Route
               path="hero"
               element={<HeroAdmin />}
             />
 
-            {/* Investor page content + client inquiries */}
+            {/* Investor Management */}
             <Route
               path="investors"
               element={<InvestorAdmin />}
             />
 
-            {/* Locations & Apartment Types (cities shown in Navbar dropdown) */}
+            {/* Settings */}
             <Route
               path="settings"
               element={<SettingsAdmin />}
             />
 
-            {/* Alias: same page, easier to remember */}
+            {/* Buildings Alias */}
             <Route
               path="buildings"
               element={<SettingsAdmin />}
