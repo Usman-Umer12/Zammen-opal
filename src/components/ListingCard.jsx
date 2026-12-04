@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
@@ -12,38 +11,11 @@ import {
 import Photo from './Photo'
 import { formatPrice, whatsappLink } from '../lib/utils'
 
-import p1 from '../assets/p1.webp'
-import p2 from '../assets/p2.webp'
-import p3 from '../assets/p3.webp'
-import p4 from '../assets/p4.webp'
-
-const FALLBACK_IMAGES = [p1, p2, p3, p4]
-
 const FONT_SANS =
   "font-['Inter',ui-sans-serif,system-ui,sans-serif]"
 
 const FONT_HEADING =
   "font-['Playfair_Display',Georgia,'Times_New_Roman',serif]"
-
-function fallbackFor(listing, index) {
-  if (Number.isInteger(index)) {
-    return FALLBACK_IMAGES[
-      Math.abs(index) % FALLBACK_IMAGES.length
-    ]
-  }
-
-  const key = String(
-    listing.id ?? listing.slug ?? listing.title ?? ''
-  )
-
-  let hash = 0
-
-  for (let i = 0; i < key.length; i += 1) {
-    hash = (hash * 31 + key.charCodeAt(i)) >>> 0
-  }
-
-  return FALLBACK_IMAGES[hash % FALLBACK_IMAGES.length]
-}
 
 /* RESPONSIVE LISTING GRID */
 export function ListingGrid({ children, className = '' }) {
@@ -235,11 +207,12 @@ function Lightbox({ images, start = 0, title, onClose }) {
 }
 
 /* LISTING CARD */
-export default function ListingCard({ listing, index }) {
+export default function ListingCard({ listing }) {
   const [viewer, setViewer] = useState(false)
 
-  const mainImage =
-    listing.image_url || fallbackFor(listing, index)
+  /* No random fallback pictures any more: a building without a photo
+     shows a neutral placeholder (from Photo), never another building's image. */
+  const mainImage = listing.image_url || null
 
   const gallery = Array.isArray(listing.gallery)
     ? listing.gallery.filter(Boolean)
@@ -248,7 +221,7 @@ export default function ListingCard({ listing, index }) {
   const images = [
     mainImage,
     ...gallery.filter((image) => image !== mainImage),
-  ]
+  ].filter(Boolean)
 
   const description =
     listing.short_description ||
@@ -285,15 +258,17 @@ Hello, I would like to enquire about "${listing.title}"${
             />
           </div>
 
-          <button
-            type="button"
-            onClick={() => setViewer(true)}
-            aria-label={`View photos of ${listing.title}`}
-            title="View photos"
-            className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center bg-white text-black shadow-sm transition hover:bg-black hover:text-white sm:right-3 sm:top-3 sm:h-10 sm:w-10"
-          >
-            <Maximize2 size={16} strokeWidth={1.8} />
-          </button>
+          {images.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setViewer(true)}
+              aria-label={`View photos of ${listing.title}`}
+              title="View photos"
+              className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center bg-white text-black shadow-sm transition hover:bg-black hover:text-white sm:right-3 sm:top-3 sm:h-10 sm:w-10"
+            >
+              <Maximize2 size={16} strokeWidth={1.8} />
+            </button>
+          )}
 
           {listing.featured && (
             <span className="absolute left-2 top-2 bg-black px-2 py-1 text-[8px] font-semibold uppercase tracking-wider text-white sm:left-3 sm:top-3 sm:text-[9px]">
@@ -390,7 +365,7 @@ Hello, I would like to enquire about "${listing.title}"${
       </article>
 
       {/* LIGHTBOX */}
-      {viewer && (
+      {viewer && images.length > 0 && (
         <Lightbox
           images={images}
           title={listing.title}

@@ -117,7 +117,7 @@ export default function StayDetail() {
 
       {/* ───────── IMAGE (left) + FORM (right) ───────── */}
       <section className="py-8 md:py-12">
-        <div className={`${FULL} grid items-start gap-8 lg:grid-cols-[1fr_380px] lg:gap-12 xl:grid-cols-[1fr_400px]`}>
+        <div className={`${FULL} grid items-start gap-8 lg:grid-cols-[1fr_420px] lg:gap-12 xl:grid-cols-[1fr_440px]`}>
           {/* Left: image only */}
           <div className="min-w-0">
             <div className="relative h-64 overflow-hidden bg-neutral-200 sm:h-80 lg:h-[420px]">
@@ -152,7 +152,7 @@ export default function StayDetail() {
           </div>
 
           {/* Right: price + form */}
-          <aside id="booking" className="scroll-mt-28 lg:sticky lg:top-28">
+          <aside id="booking" className="min-w-0 scroll-mt-28 lg:sticky lg:top-28">
             <div className="bg-black px-5 py-4 text-white sm:px-6">
               <span className="block text-[10px] uppercase tracking-[0.24em] text-neutral-400">
                 From
@@ -167,8 +167,10 @@ export default function StayDetail() {
               </div>
             </div>
 
-            <div className="border border-t-0 border-neutral-300 bg-white p-4 sm:p-5">
-              <BookingForm listing={listing} />
+            {/* The form sits inside this box, so it uses the `embedded` layout
+                (single column, no second border / extra padding). */}
+            <div className="border border-t-0 border-neutral-300 bg-white p-5 sm:p-6">
+              <BookingForm listing={listing} embedded />
 
               <a
                 href={wa}

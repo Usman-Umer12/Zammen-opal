@@ -14,23 +14,28 @@ import {
 import Seo from '../components/Seo'
 import Photo from '../components/Photo'
 import Reveal from '../components/Reveal'
-import ListingCard, { ListingGrid } from '../components/ListingCard'
 import { useCatalog } from '../hooks/useCatalog'
 import { SITE } from '../lib/config'
 import { supabase, isSupabaseConfigured } from '../lib/supabase'
 
 /* ───────── LOCAL IMAGES (src/assets) ───────── */
 import p1 from '../assets/p1.webp'
-import p2 from '../assets/p2.webp'
-import p3 from '../assets/p3.webp'
-import p4 from '../assets/p4.webp'
+import lbuild1 from '../assets/lbuild1.jpeg'
+import murree1 from '../assets/muree.jpeg'
 
 /* Welcome image */
 const WELCOME_IMAGE = p1
 
-/* Default destination images, used only when a location has no image_url
-   (the client can set the real ones from the admin panel). */
-const DESTINATION_FALLBACKS = [p2, p3, p4]
+/* Destination card images (slug -> building photo of that city).
+   Any other city uses the image uploaded in the admin panel (image_url),
+   or the main photo of its first building. */
+const DESTINATION_IMAGES = {
+  lahore: lbuild1,
+  murree: murree1,
+}
+
+/* Cities that are not live yet: shown as "Coming soon", not clickable */
+const COMING_SOON = ['islamabad']
 
 /* ───────── DATA ───────── */
 
@@ -121,13 +126,9 @@ const HERO_OVERLAY = 'bg-black/50'
 
 /* ───────── DESIGN TOKENS (black & white) ───────── */
 
-/* Full-width wrapper used by every section */
 const FULL = 'w-full px-5 sm:px-8 lg:px-14'
-
-/* Section spacing (reduced so the customer scrolls less) */
 const SECTION = 'py-12 md:py-20'
 
-/* Section header typography: one size everywhere */
 const EYEBROW =
   'block text-[11px] font-semibold uppercase tracking-[0.28em] text-neutral-500'
 const TITLE =
@@ -135,7 +136,6 @@ const TITLE =
 const DESC =
   'mt-4 block text-sm font-light leading-7 text-neutral-600 sm:text-[15px] lg:text-base'
 
-/* Same set, for dark sections */
 const EYEBROW_DARK =
   'block text-[11px] font-semibold uppercase tracking-[0.28em] text-neutral-400'
 const TITLE_DARK =
@@ -143,7 +143,6 @@ const TITLE_DARK =
 const DESC_DARK =
   'mt-4 block text-sm font-light leading-7 text-neutral-300 sm:text-[15px] lg:text-base'
 
-/* Buttons */
 const BTN =
   'inline-flex items-center justify-center gap-2 border px-6 py-3.5 text-[11px] font-semibold uppercase tracking-[0.18em] transition duration-300'
 const BTN_WHITE = `${BTN} border-white bg-white text-black hover:bg-black hover:text-white`
@@ -192,14 +191,88 @@ function useHeroSlides() {
   return { slides, ready }
 }
 
+/* ───────── DESTINATION CARD ───────── */
+
+function DestinationCard({ loc, isLastOdd, buildings = [] }) {
+  const comingSoon = COMING_SOON.includes(loc.slug)
+
+  /* Image order: local building photo, then the city image from the admin
+     panel, then the main photo of the city's first building. */
+  const firstBuildingImage = buildings.find((b) => b.image_url)?.image_url || null
+  const image = comingSoon
+    ? null
+    : DESTINATION_IMAGES[loc.slug] || loc.image_url || firstBuildingImage || null
+
+  const boxClass = `group relative block overflow-hidden sm:aspect-[16/10] ${
+    isLastOdd ? 'aspect-[16/9]' : 'aspect-[4/5]'
+  } ${image ? 'bg-neutral-300' : 'bg-neutral-900'}`
+
+  const content = (
+    <>
+      {image && (
+        <>
+          <div className="absolute inset-0">
+            <Photo
+              src={image}
+              alt={loc.name}
+              className="transition duration-[1200ms] ease-out group-hover:scale-105"
+            />
+          </div>
+
+          <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
+        </>
+      )}
+
+      <div className="absolute inset-x-0 bottom-0 p-4 text-white sm:p-6">
+        <span className="block h-px w-8 bg-white transition-all duration-500 group-hover:w-14" />
+        <h3 className="zo-heading mt-3 block text-lg font-light text-white sm:mt-4 sm:text-2xl">
+          {loc.name}
+        </h3>
+
+        {/* Building names of this city */}
+        {!comingSoon && buildings.length > 0 && (
+          <p className="mt-2 line-clamp-2 text-[11px] font-light leading-5 text-neutral-200 sm:text-xs">
+            {buildings.map((b) => b.title).join(' · ')}
+          </p>
+        )}
+
+        {comingSoon ? (
+          <span className="mt-3 inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-neutral-300 sm:mt-4 sm:text-[11px]">
+            Coming soon
+          </span>
+        ) : image ? (
+          <span className="mt-3 inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.18em] sm:mt-4 sm:text-[11px]">
+            View stays
+            <ArrowRight size={14} className="transition group-hover:translate-x-1" />
+          </span>
+        ) : (
+          <span className="mt-3 inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-neutral-300 sm:mt-4 sm:text-[11px]">
+            Photos coming soon
+          </span>
+        )}
+      </div>
+    </>
+  )
+
+  /* Coming soon: not clickable */
+  if (comingSoon) {
+    return <div className={boxClass}>{content}</div>
+  }
+
+  /* Opens the city page (which now lists the city's buildings) */
+  return (
+    <Link to={`/locations/${loc.slug}`} className={boxClass}>
+      {content}
+    </Link>
+  )
+}
+
 /* ───────── PAGE ───────── */
 
 export default function Home() {
-  const { locations, types, listings } = useCatalog()
+  const { locations = [], types = [], listings = [] } = useCatalog()
   const { slides, ready: slidesReady } = useHeroSlides()
   const [activeSlide, setActiveSlide] = useState(0)
-
-  const featured = listings.filter((listing) => listing.featured).slice(0, 3)
 
   /* Always start from the first slide when the slide list changes */
   useEffect(() => {
@@ -252,7 +325,6 @@ export default function Home() {
         className="relative h-[100svh] min-h-[600px] overflow-hidden bg-black text-white"
         style={{ backgroundImage: FALLBACK_GRADIENT }}
       >
-        {/* Background slideshow */}
         {slidesReady && (
           <div aria-hidden="true" className="absolute inset-0">
             {slides.map((slide, i) => (
@@ -267,12 +339,10 @@ export default function Home() {
           </div>
         )}
 
-        {/* Dark overlay so the hero text is easy to read */}
         <div aria-hidden="true" className={`absolute inset-0 ${HERO_OVERLAY}`} />
 
         {slidesReady && current && (
           <div className={`${FULL} relative z-10 flex h-full flex-col justify-center pb-24 pt-28 sm:pt-32`}>
-            {/* key restarts the text animation on every slide change */}
             <div
               key={current.id}
               className="max-w-3xl [text-shadow:0_2px_18px_rgba(0,0,0,0.45)]"
@@ -318,7 +388,6 @@ export default function Home() {
           </div>
         )}
 
-        {/* Slide indicators */}
         {slidesReady && slides.length > 1 && (
           <div className="absolute bottom-7 left-1/2 z-10 flex -translate-x-1/2 items-center gap-2 lg:left-14 lg:translate-x-0">
             {slides.map((slide, i) => (
@@ -354,13 +423,11 @@ export default function Home() {
           <Reveal className="max-w-2xl">
             <span className={EYEBROW}>Welcome to Glory Stays</span>
 
-            {/* One continuous heading, so the title reads as a single statement */}
             <h2 className={TITLE}>
               Where comfort meets{' '}
               <span className="font-extralight">the privacy of home</span>
             </h2>
 
-            {/* Short divider to separate the heading from the copy */}
             <span aria-hidden="true" className="mt-6 block h-px w-14 bg-black" />
 
             <p className={`${DESC} !mt-5`}>
@@ -416,7 +483,7 @@ export default function Home() {
             <SectionHead
               eyebrow="Our destinations"
               title="Choose where to stay"
-              description="Three cities, one standard of comfort."
+              description="Premium furnished apartments across Pakistan."
             />
             <Link
               to="/locations"
@@ -427,80 +494,28 @@ export default function Home() {
             </Link>
           </div>
 
-          {/* 2 columns on mobile, 3 on large screens */}
           <div className="mt-10 grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3">
-            {locations.map((loc, i) => (
-              <Reveal
-                key={loc.id}
-                delay={i * 100}
-                className={
-                  locations.length % 2 === 1 && i === locations.length - 1
-                    ? 'col-span-2 lg:col-span-1'
-                    : ''
-                }
-              >
-                <Link
-                  to={`/stays?city=${loc.slug}`}
-                  className={`group relative block overflow-hidden bg-neutral-300 sm:aspect-[16/10] ${
-                    locations.length % 2 === 1 && i === locations.length - 1
-                      ? 'aspect-[16/9]'
-                      : 'aspect-[4/5]'
-                  }`}
+            {locations.map((loc, i) => {
+              const isLastOdd =
+                locations.length % 2 === 1 && i === locations.length - 1
+
+              return (
+                <Reveal
+                  key={loc.id}
+                  delay={i * 100}
+                  className={isLastOdd ? 'col-span-2 lg:col-span-1' : ''}
                 >
-                  <div className="absolute inset-0">
-                    <Photo
-                      src={loc.image_url || DESTINATION_FALLBACKS[i % DESTINATION_FALLBACKS.length]}
-                      alt={loc.name}
-                      className="transition duration-[1200ms] ease-out group-hover:scale-105"
-                    />
-                  </div>
-
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
-
-                  <div className="absolute inset-x-0 bottom-0 p-4 text-white sm:p-6">
-                    <span className="block h-px w-8 bg-white transition-all duration-500 group-hover:w-14" />
-                    <h3 className="zo-heading mt-3 block text-lg font-light text-white sm:mt-4 sm:text-2xl">
-                      {loc.name}
-                    </h3>
-                    <span className="mt-3 inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.18em] sm:mt-4 sm:text-[11px]">
-                      View stays
-                      <ArrowRight size={14} className="transition group-hover:translate-x-1" />
-                    </span>
-                  </div>
-                </Link>
-              </Reveal>
-            ))}
+                  <DestinationCard
+                    loc={loc}
+                    isLastOdd={isLastOdd}
+                    buildings={listings.filter((l) => l.location_id === loc.id)}
+                  />
+                </Reveal>
+              )
+            })}
           </div>
         </div>
       </section>
-
-      {/* ───────── FEATURED APARTMENTS ───────── */}
-      {featured.length > 0 && (
-        <section className={`${SECTION} bg-white`}>
-          <div className={FULL}>
-            <SectionHead
-              eyebrow="Featured stays"
-              title="Furnished, comfortable, ready to book"
-              description="Hand-picked apartments with clear nightly rates."
-            />
-
-            <ListingGrid className="mt-10">
-              {featured.map((listing, i) => (
-                <Reveal key={listing.id} delay={(i % 3) * 100} className="h-full">
-                  <ListingCard listing={listing} index={i} />
-                </Reveal>
-              ))}
-            </ListingGrid>
-
-            <Reveal className="mt-10 flex justify-center">
-              <Link to="/stays" className={`${BTN_BLACK} w-full sm:w-auto`}>
-                View All Apartments
-                <ArrowRight size={14} />
-              </Link>
-            </Reveal>
-          </div>
-        </section>
-      )}
 
       {/* ───────── AMENITIES ───────── */}
       <section className={`${SECTION} bg-black text-white`}>
@@ -512,7 +527,6 @@ export default function Home() {
             description="Premium comforts and dependable service, included with every stay."
           />
 
-          {/* 2 columns on mobile, 4 on large screens (8 items = 2 clean rows) */}
           <div className="mt-10 grid grid-cols-2 border-l border-t border-white/15 lg:grid-cols-4">
             {AMENITIES.map(({ icon: Icon, title, text }, i) => (
               <Reveal

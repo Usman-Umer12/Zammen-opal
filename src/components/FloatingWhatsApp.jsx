@@ -10,7 +10,7 @@ export default function FloatingWhatsApp() {
       target="_blank"
       rel="noreferrer"
       aria-label="Chat on WhatsApp"
-      className="group fixed bottom-5 right-5 z-40 flex items-center sm:bottom-7 sm:right-7"
+      className="group fixed bottom-5 right-5 z-40 flex items-center sm:bottom-20 sm:right-7"
     >
       {/* Label slides out on hover (desktop) */}
       <span className="mr-3 hidden translate-x-2 rounded-sm bg-pine-950 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-white opacity-0 shadow-lg transition duration-300 group-hover:translate-x-0 group-hover:opacity-100 sm:block">

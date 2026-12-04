@@ -1,6 +1,11 @@
-
 import { lazy, Suspense, useEffect } from 'react'
-import { Outlet, Route, Routes, useLocation } from 'react-router-dom'
+import {
+  Navigate,
+  Outlet,
+  Route,
+  Routes,
+  useLocation,
+} from 'react-router-dom'
 
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
@@ -95,16 +100,26 @@ export default function App() {
             <Route path="stays" element={<Stays />} />
             <Route path="stays/:slug" element={<StayDetail />} />
 
-            {/* All locations, then one page per city */}
+            {/* All locations, then one page per city (Navbar dropdown links here) */}
             <Route path="locations" element={<Locations />} />
             <Route path="locations/:slug" element={<LocationDetail />} />
+
+            {/* Friendly aliases for old / alternate links */}
+            <Route
+              path="buildings"
+              element={<Navigate to="/locations" replace />}
+            />
+            <Route
+              path="apartments"
+              element={<Navigate to="/stays" replace />}
+            />
 
             <Route path="about" element={<About />} />
             <Route path="investor-relations" element={<InvestorRelations />} />
             <Route path="contact" element={<Contact />} />
 
             {/* Booking Page */}
-            <Route path="booking" element={<Book />} />
+            <Route path="book" element={<Book />} />
 
             <Route path="*" element={<NotFoundPage />} />
           </Route>
@@ -156,9 +171,15 @@ export default function App() {
               element={<InvestorAdmin />}
             />
 
-            {/* Locations & Apartment Types */}
+            {/* Locations & Apartment Types (cities shown in Navbar dropdown) */}
             <Route
               path="settings"
+              element={<SettingsAdmin />}
+            />
+
+            {/* Alias: same page, easier to remember */}
+            <Route
+              path="buildings"
               element={<SettingsAdmin />}
             />
           </Route>

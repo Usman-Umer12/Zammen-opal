@@ -63,11 +63,7 @@ export function CoverImage({
 
       {(!loaded || failed) && (
         <div className="absolute inset-0 flex items-center justify-center bg-neutral-200">
-          <MapPin
-            size={26}
-            strokeWidth={1.4}
-            className="text-neutral-400"
-          />
+          <MapPin size={26} strokeWidth={1.4} className="text-neutral-400" />
         </div>
       )}
     </div>
@@ -92,17 +88,22 @@ function BuildingImage({ className = '' }) {
   )
 }
 
-/* ───────── CITY TABS ───────── */
+/* ───────── CITY TABS ─────────
+   `cities` = list of city names. Pass the names from the database so cities
+   added in the admin panel appear here. Without it, the fixed list is used. */
 
 export function CityTabs({
   value,
   onChange,
+  cities,
   allLabel = 'All stays',
   className = '',
 }) {
+  const names = cities && cities.length ? cities : CITY_ORDER
+
   const tabs = [
     ...(allLabel ? [{ key: null, label: allLabel }] : []),
-    ...CITY_ORDER.map((c) => ({ key: c, label: c })),
+    ...names.map((c) => ({ key: c, label: c })),
   ]
 
   return (
@@ -139,7 +140,7 @@ export function CityTabs({
   )
 }
 
-/* ───────── CITY HERO ───────── */
+/* ───────── CITY HERO (cities that have a theme) ───────── */
 
 function Hero({ theme }) {
   const [index, setIndex] = useState(0)
@@ -240,15 +241,57 @@ function Hero({ theme }) {
   )
 }
 
-export function CityHero({ city }) {
-  const theme = CITY_THEMES[city]
+/* ───────── SIMPLE HERO (cities added from the admin panel) ───────── */
 
-  if (!theme) return null
+function SimpleHero({ name, description, image }) {
+  return (
+    <section
+      className={`${FONT_SANS} relative isolate flex min-h-[56svh] flex-col justify-end overflow-hidden bg-neutral-900 pb-10 pt-32 text-white md:min-h-[64vh] md:pb-14 md:pt-40`}
+    >
+      {image && (
+        <div className="absolute inset-0 -z-10">
+          <CoverImage src={image} alt={name} width={1920} eager zoom className="!bg-neutral-900" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-black/10" />
+        </div>
+      )}
 
-  return <Hero key={city} theme={theme} />
+      <div className={FULL}>
+        <span className="block text-[11px] font-semibold uppercase tracking-[0.28em] text-neutral-200">
+          {name}
+        </span>
+
+        <h1
+          className={`${FONT_HEADING} mt-5 block max-w-4xl text-3xl font-medium leading-[1.15] tracking-[-0.01em] !text-white sm:text-4xl md:text-5xl lg:text-6xl`}
+        >
+          Stay in {name}
+        </h1>
+
+        {description && (
+          <p className="mt-5 block max-w-2xl text-[15px] font-normal leading-8 text-neutral-200 sm:text-base">
+            {description}
+          </p>
+        )}
+      </div>
+    </section>
+  )
 }
 
-/* ───────── CITY STORY ───────── */
+/* `location` (optional) = the city row from the database */
+export function CityHero({ city, location }) {
+  const theme = CITY_THEMES[city]
+
+  if (theme) return <Hero key={city} theme={theme} />
+
+  return (
+    <SimpleHero
+      name={city}
+      description={location?.description}
+      image={location?.image_url}
+    />
+  )
+}
+
+/* ───────── CITY STORY (not used on the location page any more) ───────── */
 
 export function CityStory({ city }) {
   const theme = CITY_THEMES[city]
@@ -258,7 +301,6 @@ export function CityStory({ city }) {
   return (
     <section className={`${FONT_SANS} bg-white py-14 md:py-20`}>
       <div className={FULL}>
-        {/* About section */}
         <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
           <Reveal>
             <div>
@@ -285,13 +327,11 @@ export function CityStory({ city }) {
             </div>
           </Reveal>
 
-          {/* Complete building image - no crop */}
           <Reveal delay={120}>
             <BuildingImage />
           </Reveal>
         </div>
 
-        {/* Culture highlights */}
         <div className="mt-12 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-6 md:mt-16">
           {theme.highlights.map((h, i) => (
             <Reveal
@@ -321,15 +361,6 @@ export function CityStory({ city }) {
                   {h.text}
                 </p>
               </div>
-            </Reveal>
-          ))}
-        </div>
-
-        {/* Gallery - complete building image */}
-        <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6">
-          {[1, 2].map((item, i) => (
-            <Reveal key={item} delay={i * 100}>
-              <BuildingImage />
             </Reveal>
           ))}
         </div>

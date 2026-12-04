@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom'
 import { ArrowUpRight, ChevronUp, MapPin, MessageCircle, Phone } from 'lucide-react'
 import Logo from './Logo'
-import { NAV_LINKS, SITE } from '../lib/config'
 import { useCatalog } from '../hooks/useCatalog'
 
 /* ───────── CONTACT DETAILS ───────── */
@@ -9,7 +8,6 @@ import { useCatalog } from '../hooks/useCatalog'
 // 0328 2626261 in international format (no + or spaces)
 const WHATSAPP_NUMBER = '923282626261'
 const PHONE_DISPLAY = '+92 328 2626261'
-const EMAIL = 'info@glorystays.com'
 
 // Address is split into two clean lines so it never breaks awkwardly on mobile
 const ADDRESS_LINES = [
@@ -21,6 +19,18 @@ const MAP_URL = 'https://maps.app.goo.gl/h5iRDHNHD5uZD59P8?g_st=ac'
 const WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
   'Hello, I would like to know more about your apartments.'
 )}`
+
+/* ───────── EXPLORE LINKS ───────── */
+
+const EXPLORE_LINKS = [
+  { label: 'Home', to: '/' },
+  { label: 'Apartments', to: '/stays' },
+  { label: 'Locations', to: '/locations' },
+  { label: 'Investor Relations', to: '/investor-relations' },
+  { label: 'About Us', to: '/about' },
+  { label: 'Contact Us', to: '/contact' },
+  { label: 'Book Now', to: '/book' },
+]
 
 /* Fonts (loaded via index.html or Home.jsx @import) */
 const FONT_SANS = "font-['Inter',ui-sans-serif,system-ui,sans-serif]"
@@ -81,18 +91,13 @@ export default function Footer() {
           <span className="mt-4 block h-px w-8 bg-white/40" />
 
           <ul className="mt-6 grid grid-cols-2 gap-x-6 gap-y-3 md:block md:space-y-3">
-            {NAV_LINKS.map((l) => (
+            {EXPLORE_LINKS.map((l) => (
               <li key={l.to}>
                 <Link to={l.to} className={LINK}>
                   {l.label}
                 </Link>
               </li>
             ))}
-            <li>
-              <Link to="/book" className={LINK}>
-                Book Now
-              </Link>
-            </li>
           </ul>
 
           {locations.length > 0 && (
@@ -162,7 +167,7 @@ export default function Footer() {
           className={`${FULL} flex flex-col items-center justify-between gap-4 py-6 text-center text-xs tracking-wide text-neutral-500 sm:flex-row sm:text-left`}
         >
           <p>
-            © {new Date().getFullYear()} {SITE.name} with {SITE.partner}. All rights reserved.
+            © {new Date().getFullYear()} Glory Stays. All rights reserved.
           </p>
 
           <button

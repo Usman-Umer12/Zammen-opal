@@ -43,11 +43,21 @@ const FONT_HEADING = "font-['Jost',ui-sans-serif,system-ui,sans-serif]"
 
 const LABEL =
   'mb-2 block text-[11px] font-semibold uppercase tracking-[0.18em] text-neutral-600'
+
+/* Every field has the SAME fixed height (h-12) so inputs, dropdowns, the phone
+   box and the date pickers all line up perfectly. `min-w-0` stops long text
+   from stretching a field outside its column. */
 const FIELD =
-  'block w-full rounded-none border bg-white px-4 py-3 text-sm font-light text-black placeholder:text-neutral-400 transition duration-200 focus:outline-none focus:ring-0'
+  'block h-12 w-full min-w-0 rounded-none border bg-white px-4 text-sm font-normal text-black placeholder:text-neutral-400 transition duration-200 focus:outline-none focus:ring-0'
 const FIELD_OK = 'border-neutral-300 hover:border-neutral-500 focus:border-black'
 const FIELD_ERR = 'border-red-600 focus:border-red-600'
 const FIELD_DISABLED = 'disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-400'
+
+/* Date / time pickers: keep the text and calendar icon inside the box */
+const FIELD_DATE =
+  'text-left [color-scheme:light] [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-date-and-time-value]:min-h-0 [&::-webkit-date-and-time-value]:text-left'
+
+const HINT = 'mt-1.5 text-xs font-light text-neutral-500'
 
 const BTN =
   'inline-flex items-center justify-center gap-2 border px-6 py-3.5 text-[11px] font-semibold uppercase tracking-[0.18em] transition duration-300'
@@ -556,9 +566,13 @@ const INITIAL_FORM = {
   apartmentType: '',
 }
 
-/* `embedded` removes the form's own border and padding, and uses a compact
-   layout. Use it when the form already sits inside a bordered box
-   (for example the sidebar on the apartment page). */
+/* `embedded` removes the form's own border and padding, and uses a
+   single-column layout. Use it when the form already sits inside a bordered
+   box (for example the sidebar on the apartment page).
+
+   Without `embedded` the form is a standalone card: two columns on wider
+   screens, but the mobile number, dates and guests always get a full row so
+   nothing is ever squeezed. */
 export default function BookingForm({ listing, className = '', embedded = false }) {
   const [form, setForm] = useState(INITIAL_FORM)
   const [errors, setErrors] = useState({})
@@ -789,11 +803,11 @@ export default function BookingForm({ listing, className = '', embedded = false 
       </p>
     ) : null
 
-  /* Fields that need the full row in the compact (embedded) layout */
-  const wide = embedded ? 'col-span-2' : ''
-
-  /* Guests takes the full row so the grid stays balanced */
-  const fullRow = embedded ? 'col-span-2' : 'sm:col-span-2'
+  /* Layout: embedded = always ONE column (the sidebar is narrow).
+     Standalone = two columns on wider screens; `fullRow` fields (mobile
+     number, dates, guests) always take the whole row. */
+  const gridCols = embedded ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-2'
+  const fullRow = embedded ? '' : 'sm:col-span-2'
 
   /* Small hint under the apartment type field */
   const typeHint = !form.city
@@ -820,16 +834,16 @@ export default function BookingForm({ listing, className = '', embedded = false 
         Send an inquiry and we will confirm availability on WhatsApp.
       </p>
 
-      <div
-        className={`mt-6 grid gap-4 ${embedded ? 'grid-cols-2' : 'grid-cols-1 sm:grid-cols-2'}`}
-      >
-        <div className={wide}>
+      <div className={`mt-6 grid gap-x-4 gap-y-5 ${gridCols}`}>
+        {/* Full name */}
+        <div className={fullRow}>
           <label htmlFor="bf-name" className={LABEL}>
             Full name
           </label>
           <input
             id="bf-name"
             className={fieldClass('fullName')}
+            placeholder="e.g. Ahmed Khan"
             value={form.fullName}
             onChange={set('fullName')}
             autoComplete="name"
@@ -838,20 +852,20 @@ export default function BookingForm({ listing, className = '', embedded = false 
           {err('fullName')}
         </div>
 
-        {/* Mobile number: country code selector + number input */}
-        <div className={wide}>
+        {/* Mobile number: country code selector + number input (full row) */}
+        <div className={fullRow}>
           <label htmlFor="bf-phone" className={LABEL}>
             Mobile number
           </label>
-          <div className="flex">
-            {/* Compact label on top, full native country list underneath (invisible select) */}
+          <div className="flex h-12">
+            {/* Visible label (e.g. "PK +92") on top of an invisible native country list */}
             <div
-              className={`relative flex shrink-0 items-center gap-1.5 border border-r-0 bg-neutral-50 px-3 text-sm text-black transition duration-200 focus-within:border-black ${phoneBorder}`}
+              className={`relative flex h-full w-[112px] shrink-0 items-center justify-between gap-1 border border-r-0 bg-neutral-50 px-3 text-sm text-black transition duration-200 focus-within:border-black ${phoneBorder}`}
             >
               <span className="whitespace-nowrap font-medium">
                 {phoneCountry.iso} +{phoneCountry.dial}
               </span>
-              <ChevronDown size={14} strokeWidth={1.6} className="text-neutral-500" />
+              <ChevronDown size={14} strokeWidth={1.6} className="shrink-0 text-neutral-500" />
               <select
                 aria-label="Country code"
                 value={form.phoneCountry}
@@ -881,10 +895,13 @@ export default function BookingForm({ listing, className = '', embedded = false 
             />
           </div>
           {err('phone')}
+          {!hasErr('phone') && phoneCountry.example && (
+            <p className={HINT}>Example: {phoneCountry.example}</p>
+          )}
         </div>
 
         {/* City: fixed list (Lahore, Murree, Islamabad) */}
-        <div className={wide}>
+        <div className={fullRow}>
           <label htmlFor="bf-city" className={LABEL}>
             Your city
           </label>
@@ -915,7 +932,7 @@ export default function BookingForm({ listing, className = '', embedded = false 
         </div>
 
         {/* Apartment type: options depend on the selected city */}
-        <div className={wide}>
+        <div className={fullRow}>
           <label htmlFor="bf-type" className={LABEL}>
             Apartment type
           </label>
@@ -941,13 +958,12 @@ export default function BookingForm({ listing, className = '', embedded = false 
               className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-neutral-500"
             />
           </div>
-          {typeHint && !hasErr('apartmentType') && (
-            <p className="mt-1.5 text-xs font-light text-neutral-500">{typeHint}</p>
-          )}
+          {typeHint && !hasErr('apartmentType') && <p className={HINT}>{typeHint}</p>}
           {err('apartmentType')}
         </div>
 
-        <div className={wide}>
+        {/* Check-in (full row so the date and the calendar icon always fit) */}
+        <div className={fullRow}>
           <label htmlFor="bf-in" className={LABEL}>
             Check-in date &amp; time
           </label>
@@ -955,7 +971,7 @@ export default function BookingForm({ listing, className = '', embedded = false 
             id="bf-in"
             type="datetime-local"
             min={minDate}
-            className={fieldClass('checkIn')}
+            className={`${fieldClass('checkIn')} ${FIELD_DATE}`}
             value={form.checkIn}
             onChange={set('checkIn')}
             aria-invalid={hasErr('checkIn')}
@@ -963,7 +979,8 @@ export default function BookingForm({ listing, className = '', embedded = false 
           {err('checkIn')}
         </div>
 
-        <div className={wide}>
+        {/* Check-out */}
+        <div className={fullRow}>
           <label htmlFor="bf-out" className={LABEL}>
             Check-out date &amp; time
           </label>
@@ -971,7 +988,7 @@ export default function BookingForm({ listing, className = '', embedded = false 
             id="bf-out"
             type="datetime-local"
             min={form.checkIn || minDate}
-            className={fieldClass('checkOut')}
+            className={`${fieldClass('checkOut')} ${FIELD_DATE}`}
             value={form.checkOut}
             onChange={set('checkOut')}
             aria-invalid={hasErr('checkOut')}
@@ -979,6 +996,7 @@ export default function BookingForm({ listing, className = '', embedded = false 
           {err('checkOut')}
         </div>
 
+        {/* Guests */}
         <div className={fullRow}>
           <label htmlFor="bf-guests" className={LABEL}>
             Guests
@@ -986,6 +1004,7 @@ export default function BookingForm({ listing, className = '', embedded = false 
           <input
             id="bf-guests"
             type="number"
+            inputMode="numeric"
             min="1"
             max="20"
             className={fieldClass('guests')}

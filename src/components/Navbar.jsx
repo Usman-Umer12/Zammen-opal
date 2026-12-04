@@ -1,4 +1,3 @@
-
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import {
@@ -10,7 +9,7 @@ import {
 } from 'lucide-react'
 import logo from '../assets/logo.png'
 import logoScrolled from '../assets/logo1.png'
-import { CITY_ORDER } from '../lib/cityThemes'
+import useCities from '../lib/useCities'
 
 /* ───────── CONTACT NUMBER ───────── */
 
@@ -51,6 +50,9 @@ export default function Navbar() {
 
   const dropdownRef = useRef(null)
   const closeTimer = useRef(null)
+
+  /* Dynamic cities from the admin panel: [{ name, slug }] */
+  const cities = useCities()
 
   const { pathname } = useLocation()
   const isHome = pathname === '/'
@@ -158,6 +160,9 @@ export default function Navbar() {
       setDropdown(false)
     }, 140)
   }
+
+  /* Link uses the real slug saved in the database */
+  const cityPath = (city) => `/locations/${city.slug}`
 
   const linkClass = (isActive) =>
     `relative inline-flex items-center gap-1.5 whitespace-nowrap py-2 text-[11px] font-medium uppercase tracking-[0.16em] transition-colors duration-300 after:absolute after:-bottom-0.5 after:left-0 after:h-px after:w-full after:origin-left after:bg-current after:transition-transform after:duration-300 ${
@@ -305,18 +310,19 @@ export default function Navbar() {
                         Choose a destination
                       </span>
 
-                      <ul>
-                        {CITY_ORDER.map((city) => (
-                          <li key={city}>
+                      {/* Scrolls if there are many cities */}
+                      <ul className="max-h-[60vh] overflow-y-auto">
+                        {cities.map((city) => (
+                          <li key={city.slug}>
                             <Link
-                              to={`/locations/${city.toLowerCase()}`}
+                              to={cityPath(city)}
                               tabIndex={dropdown ? 0 : -1}
                               className="group flex items-center justify-between gap-4 border-b border-neutral-100 px-6 py-4 transition duration-300 hover:bg-neutral-50"
                             >
                               <span
                                 className={`${FONT_HEADING} block text-lg font-light leading-tight text-black`}
                               >
-                                {city}
+                                {city.name}
                               </span>
 
                               <ArrowRight
@@ -346,7 +352,7 @@ export default function Navbar() {
           {/* Desktop CTA */}
           <div className="hidden shrink-0 lg:block">
             <Link
-              to="/booking"
+              to="/book"
               className={`inline-flex items-center justify-center whitespace-nowrap border px-5 py-3 text-[11px] font-semibold uppercase tracking-[0.18em] transition duration-300 xl:px-6 ${
                 onDark
                   ? 'border-white bg-white text-black hover:bg-transparent hover:text-white'
@@ -470,10 +476,10 @@ export default function Navbar() {
                   >
                     <div className="overflow-hidden">
                       <ul className="border-b border-white/10 bg-white/[0.04] py-2 pl-10 pr-2 sm:pl-10">
-                        {CITY_ORDER.map((city) => (
-                          <li key={city}>
+                        {cities.map((city) => (
+                          <li key={city.slug}>
                             <Link
-                              to={`/locations/${city.toLowerCase()}`}
+                              to={cityPath(city)}
                               tabIndex={
                                 open && mobileBuildings ? 0 : -1
                               }
@@ -482,7 +488,7 @@ export default function Navbar() {
                               <span
                                 className={`${FONT_HEADING} block text-xl font-light text-white sm:text-2xl`}
                               >
-                                {city}
+                                {city.name}
                               </span>
 
                               <ArrowRight
